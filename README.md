@@ -1,29 +1,70 @@
-# stop and remove everything
+## Express + PostgreSQL Starter (Docker, Prisma, TypeScript)
+
+Minimal starter to run an Express API with PostgreSQL using Docker Compose and Prisma.
+
+### Prerequisites
+- Docker and Docker Compose
+- Node.js (optional, for local tooling outside containers)
+
+### Quick start
+1) Stop and remove any existing containers/volumes (optional clean slate):
+```bash
 docker-compose down -v
+```
 
-# rebuild clean with fresh node_modules inside
+2) Build fresh images (installs dependencies inside the image):
+```bash
 docker-compose build --no-cache app
+```
 
-# start services
+3) Start services:
+```bash
 docker-compose up -d
+```
 
-# inside container: install prisma client
+4) Generate Prisma client and run initial migration inside the app container:
+```bash
 docker-compose exec app npx prisma generate
 docker-compose exec app npx prisma migrate dev --name init
+```
 
-# restart app so Express reloads with generated client
+5) Restart the app so Express loads the generated Prisma client:
+```bash
 docker-compose restart app
+```
 
-# check logs
+6) Tail logs:
+```bash
 docker-compose logs -f app
+```
 
-
-# To test
-
+### API - Quick test
+Create a user:
+```bash
 curl -X POST http://localhost:3000/users \
   -H "Content-Type: application/json" \
   -d '{"email":"aike@example.com","name":"Aike"}'
+```
 
-If no curl inside container, install it.
-apk add --no-cache curl (Alpine)
-apt-get update && apt-get install -y curl (Bullseye)
+If you run commands inside the container and `curl` is missing, install it:
+- Alpine: `apk add --no-cache curl`
+- Debian/Ubuntu: `apt-get update && apt-get install -y curl`
+
+### Useful commands
+- Exec into the app container:
+```bash
+docker-compose exec app sh
+```
+
+- Re-run Prisma generate/migrations:
+```bash
+docker-compose exec app npx prisma generate
+docker-compose exec app npx prisma migrate dev --name <migration_name>
+```
+
+### Configuration
+- See `docker-compose.yml` for service names, ports, and environment variables.
+- Prisma schema lives in `prisma/schema.prisma`. Generated client output is under `src/generated/prisma`.
+
+### Project scripts
+Common development tasks may be available via `package.json` scripts. Check `package.json` for details.
